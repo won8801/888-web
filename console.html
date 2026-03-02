@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Console | 888.it.kr</title>
+  <link rel="stylesheet" href="/assets/style.css?v=1" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+    <div class="section">
+    <div class="container">
+      <div class="card pad">
+        <div class="h2" data-i18n="console_title"></div>
+        <div class="smallmuted" data-i18n="console_sub"></div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="split">
+        <div class="card pad">
+          <div class="panel-title">Send (Mock)</div>
+          <div class="smallmuted">UI 먼저. 버튼은 콘솔 로그만 찍습니다.</div>
+          <div style="height:10px"></div>
+
+          <div style="display:grid; gap:10px">
+            <input id="c_phone" placeholder="9715xxxxxxx" style="height:44px;border-radius:14px;border:1px solid rgba(15,23,42,.12);padding:0 12px" />
+            <textarea id="c_msg" placeholder="message" style="min-height:90px;border-radius:14px;border:1px solid rgba(15,23,42,.12);padding:10px 12px;resize:vertical"></textarea>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <button class="btn primary" id="c_send">Send</button>
+              <span class="badge wait" id="c_state">PENDING</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card pad">
+          <div class="panel-title">Recent Logs (Mock)</div>
+          <div class="smallmuted">다음 단계에서 DB/벤더 연결</div>
+          <div style="height:10px"></div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>UID</th>
+                <th>Status</th>
+                <th>Vendor</th>
+              </tr>
+            </thead>
+            <tbody id="c_logs">
+              <tr><td>INTL-...0001</td><td><span class="badge ok">DELIVERED</span></td><td>AVRIO</td></tr>
+              <tr><td>INTL-...0002</td><td><span class="badge wait">PENDING</span></td><td>CHINA</td></tr>
+              <tr><td>INTL-...0003</td><td><span class="badge fail">FAILED</span></td><td>CHINA</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", ()=>{
+      const btn = document.getElementById("c_send");
+      const st = document.getElementById("c_state");
+      const phone = document.getElementById("c_phone");
+      const msg = document.getElementById("c_msg");
+      btn.addEventListener("click", ()=>{
+        st.textContent = "ACCEPTED";
+        st.className = "badge ok";
+        console.log("[MOCK SEND]", { phone: phone.value, message: msg.value });
+        alert("MOCK SEND: 콘솔에 찍힘 (다음 단계에서 실제 API 연결)");
+      });
+    });
+  </script>
+
+  <div id="appFooter"></div>
+
+  <script src="/assets/i18n.js?v=1"></script>
+  <script src="/assets/app.js?v=2"></script></body>
+</html>

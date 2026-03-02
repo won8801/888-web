@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>주소록</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#0f172a; --line:rgba(255,255,255,.10);
+      --text:#e5e7eb; --muted:rgba(255,255,255,.65);
+      --btn:#111827; --btn2:#1f2937; --accent:#22c55e;
+      --warn:#f59e0b; --danger:#ef4444;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Apple SD Gothic Neo,Noto Sans KR,sans-serif;
+      background:linear-gradient(180deg,#071021 0%, #050816 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .top{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      padding:14px; border:1px solid var(--line); background:rgba(15,23,42,.65);
+      border-radius:var(--radius); backdrop-filter: blur(10px);
+    }
+    .title{font-size:18px;font-weight:900;margin-right:auto}
+    select,input{
+      height:40px; border-radius:12px; border:1px solid var(--line);
+      background:rgba(2,6,23,.55); color:var(--text);
+      padding:0 12px; outline:none;
+    }
+    input{min-width:220px}
+    .btn{
+      height:40px; padding:0 14px; border-radius:12px; border:1px solid var(--line);
+      background:var(--btn); color:var(--text); font-weight:800; cursor:pointer;
+    }
+    .btn:hover{background:var(--btn2)}
+    .btn.accent{background:rgba(34,197,94,.18); border-color:rgba(34,197,94,.35)}
+    .btn.warn{background:rgba(245,158,11,.15); border-color:rgba(245,158,11,.35)}
+    .btn.danger{background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.35)}
+
+    .card{
+      margin-top:14px; border:1px solid var(--line); background:rgba(15,23,42,.55);
+      border-radius:var(--radius); overflow:hidden;
+    }
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:12px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:14px}
+    th{color:var(--muted); font-weight:900; background:rgba(2,6,23,.35)}
+    tr:hover td{background:rgba(255,255,255,.03)}
+    .muted{color:var(--muted)}
+    .badge{
+      display:inline-block; padding:4px 10px; border-radius:999px;
+      border:1px solid var(--line); background:rgba(255,255,255,.04); font-weight:800; font-size:12px;
+    }
+    .actions{display:flex; gap:8px}
+    .tiny{
+      height:30px; padding:0 10px; border-radius:10px; font-weight:900; font-size:12px;
+    }
+    .bottom{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      padding:12px; border-top:1px solid var(--line);
+      background:rgba(2,6,23,.35);
+    }
+    .bottom .left{margin-right:auto; color:var(--muted); font-size:13px}
+
+    /* modal */
+    .modal-bg{
+      position:fixed; inset:0; background:rgba(0,0,0,.55);
+      display:none; align-items:center; justify-content:center; padding:18px;
+    }
+    .modal{
+      width:min(560px, 100%); border:1px solid var(--line); border-radius:16px;
+      background:rgba(15,23,42,.92); backdrop-filter: blur(10px); overflow:hidden;
+    }
+    .modal-h{
+      display:flex; align-items:center; gap:10px;
+      padding:14px 14px; border-bottom:1px solid var(--line);
+      font-weight:950;
+    }
+    .modal-h .x{margin-left:auto; cursor:pointer; padding:6px 10px; border-radius:10px; border:1px solid var(--line); background:rgba(2,6,23,.45)}
+    .modal-b{padding:14px}
+    .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .grid .full{grid-column:1/-1}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:900}
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .hint{font-size:12px; color:var(--muted); line-height:1.4}
+    .ok{color:#86efac; font-weight:900}
+    .err{color:#fca5a5; font-weight:900}
+    .drop{
+      border:1px dashed rgba(255,255,255,.25); border-radius:16px;
+      padding:16px; background:rgba(2,6,23,.35);
+    }
+    .drop strong{display:block; margin-bottom:8px}
+    .drop input{height:auto; padding:10px; width:100%}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">주소록</div>
+
+      <select id="groupFilter">
+        <option value="">전체 그룹</option>
+        <option>VIP</option>
+        <option>이벤트</option>
+        <option>미납</option>
+        <option>쇼핑몰A</option>
+      </select>
+
+      <input id="q" placeholder="이름/번호 검색" />
+
+      <button class="btn accent" id="btnAdd">신규등록</button>
+      <button class="btn warn" id="btnExcel">엑셀업로드</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:42px"><input type="checkbox" id="chkAll"></th>
+            <th>이름</th>
+            <th>전화번호(저장값)</th>
+            <th>그룹</th>
+            <th>메모</th>
+            <th style="width:140px">관리</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <div class="bottom">
+        <div class="left" id="countInfo">0명</div>
+        <button class="btn tiny accent" id="btnSend">선택발송</button>
+        <button class="btn tiny" id="btnMove">그룹이동</button>
+        <button class="btn tiny danger" id="btnDel">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 신규등록 모달 -->
+  <div class="modal-bg" id="mAdd">
+    <div class="modal">
+      <div class="modal-h">
+        신규 등록
+        <div class="x" data-close="#mAdd">닫기</div>
+      </div>
+      <div class="modal-b">
+        <div class="grid">
+          <div>
+            <label>이름</label>
+            <input id="inName" placeholder="예: 홍길동" />
+          </div>
+          <div>
+            <label>전화번호</label>
+            <input id="inPhone" placeholder="예: 821012345678 또는 01012345678" />
+            <div class="hint" id="phoneHint">82로 저장됨 (010 입력 시 자동 변환)</div>
+          </div>
+          <div>
+            <label>그룹</label>
+            <select id="inGroup">
+              <option>VIP</option>
+              <option>이벤트</option>
+              <option>미납</option>
+              <option>쇼핑몰A</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>메모</label>
+            <input id="inMemo" placeholder="예: 최근 3회 이용" />
+          </div>
+          <div class="full row">
+            <label style="margin:0">수신동의</label>
+            <input type="checkbox" id="inAgree" checked />
+            <span class="hint">체크 해제 시 등록 불가(예시)</span>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="row">
+          <button class="btn accent" id="saveAdd">저장</button>
+          <span class="hint" id="saveAddMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 업로드 모달(예시: 파일만 받는 UI) -->
+  <div class="modal-bg" id="mExcel">
+    <div class="modal">
+      <div class="modal-h">
+        엑셀 업로드
+        <div class="x" data-close="#mExcel">닫기</div>
+      </div>
+      <div class="modal-b">
+        <div class="drop">
+          <strong>업로드용 엑셀 컬럼 예시</strong>
+          <div class="hint">
+            권장: <span class="ok">이름, 전화번호, 그룹, 메모</span><br/>
+            최소: <span class="ok">전화번호</span> 하나만 있어도 가능<br/>
+            전화번호 규칙: <span class="ok">821012345678</span> (숫자만), 010이면 자동으로 82로 변환
+          </div>
+          <div style="height:10px"></div>
+          <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+          <div style="height:10px"></div>
+          <button class="btn warn" id="doExcel">업로드(예시)</button>
+          <div class="hint" id="excelMsg" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ====== 더미 데이터(나중에 DB로 바꿈) ======
+  let rows = [
+    {id:1, name:"홍길동", phone:"821012345678", group:"VIP", memo:"최근 3회 이용"},
+    {id:2, name:"김철수", phone:"821055566677", group:"이벤트", memo:"3월 프로모션"},
+    {id:3, name:"박영희", phone:"821077788899", group:"미납", memo:"2개월 미결제"},
+    {id:4, name:"이지은", phone:"821099900011", group:"쇼핑몰A", memo:"첫 구매"}
+  ];
+
+  const $ = (s)=>document.querySelector(s);
+
+  function onlyDigits(s){ return (s||"").replace(/[^0-9]/g,""); }
+
+  // 010xxxxxxx -> 82 + 10 + xxxxxxxx (앞의 0 제거)
+  function normalizePhone(input){
+    let p = onlyDigits(input);
+    if(!p) return "";
+    if(p.startsWith("82")) return p;
+    if(p.startsWith("010") && p.length===11) return "82" + p.substring(1);
+    // 다른 케이스는 그대로(나중에 국가코드 확장 가능)
+    return p;
+  }
+
+  function render(){
+    const g = $("#groupFilter").value.trim();
+    const q = $("#q").value.trim();
+
+    const filtered = rows.filter(r=>{
+      const okGroup = !g || r.group===g;
+      const okQ = !q || (r.name.includes(q) || r.phone.includes(onlyDigits(q)));
+      return okGroup && okQ;
+    });
+
+    $("#tbody").innerHTML = filtered.map(r=>`
+      <tr data-id="${r.id}">
+        <td><input type="checkbox" class="chk"></td>
+        <td>${r.name || '<span class="muted">-</span>'}</td>
+        <td><span class="badge">${r.phone}</span></td>
+        <td>${r.group}</td>
+        <td class="muted">${r.memo || '-'}</td>
+        <td>
+          <div class="actions">
+            <button class="btn tiny" onclick="editRow(${r.id})">수정</button>
+            <button class="btn tiny danger" onclick="delRow(${r.id})">삭제</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+
+    $("#countInfo").textContent = filtered.length + "명";
+    $("#chkAll").checked = false;
+  }
+
+  function openModal(sel){ $(sel).style.display="flex"; }
+  function closeModal(sel){ $(sel).style.display="none"; }
+
+  document.addEventListener("click",(e)=>{
+    const t = e.target;
+    const c = t.getAttribute("data-close");
+    if(c) closeModal(c);
+  });
+
+  $("#btnAdd").onclick=()=>{ $("#saveAddMsg").textContent=""; openModal("#mAdd"); };
+  $("#btnExcel").onclick=()=>{ $("#excelMsg").textContent=""; openModal("#mExcel"); };
+
+  $("#groupFilter").onchange=render;
+  $("#q").oninput=render;
+
+  $("#chkAll").onchange=()=>{
+    document.querySelectorAll("#tbody .chk").forEach(ch=>ch.checked=$("#chkAll").checked);
+  };
+
+  $("#inPhone").oninput=()=>{
+    const v = normalizePhone($("#inPhone").value);
+    $("#phoneHint").textContent = v ? ("저장값: " + v) : "82로 저장됨 (010 입력 시 자동 변환)";
+  };
+
+  $("#saveAdd").onclick=()=>{
+    const agree = $("#inAgree").checked;
+    if(!agree){
+      $("#saveAddMsg").textContent="수신동의 체크가 필요합니다.";
+      $("#saveAddMsg").className="hint err";
+      return;
+    }
+
+    const name = $("#inName").value.trim();
+    const phoneRaw = $("#inPhone").value.trim();
+    const phone = normalizePhone(phoneRaw);
+    const group = $("#inGroup").value;
+    const memo = $("#inMemo").value.trim();
+
+    if(!phone || !phone.startsWith("82") || phone.length < 11){
+      $("#saveAddMsg").textContent="전화번호 형식이 올바르지 않습니다. 예: 821012345678";
+      $("#saveAddMsg").className="hint err";
+      return;
+    }
+
+    // 중복 제거(같은 번호 있으면 추가 안함)
+    const exists = rows.some(r=>r.phone===phone);
+    if(exists){
+      $("#saveAddMsg").textContent="이미 등록된 번호입니다(중복).";
+      $("#saveAddMsg").className="hint err";
+      return;
+    }
+
+    rows.unshift({id:Date.now(), name, phone, group, memo});
+    $("#saveAddMsg").textContent="저장 완료!";
+    $("#saveAddMsg").className="hint ok";
+    render();
+  };
+
+  // 예시 업로드 버튼(실제 업로드 로직은 다음 단계에서)
+  $("#doExcel").onclick=()=>{
+    const f = $("#excelFile").files[0];
+    if(!f){
+      $("#excelMsg").textContent="파일을 선택해주세요.";
+      return;
+    }
+    $("#excelMsg").textContent="업로드 UI까지 완료. 다음 단계에서 실제 엑셀 파싱/등록 연결합니다.";
+  };
+
+  // 수정 기능(예시는 알림만)
+  window.editRow = (id)=>{
+    alert("수정 기능은 다음 단계에서 연결합니다. (ID: "+id+")");
+  };
+
+  window.delRow = (id)=>{
+    if(!confirm("삭제할까요?")) return;
+    rows = rows.filter(r=>r.id!==id);
+    render();
+  };
+
+  // 하단 버튼들(예시)
+  $("#btnSend").onclick=()=>{
+    const picked = [...document.querySelectorAll("#tbody tr")].filter(tr=>tr.querySelector(".chk")?.checked);
+    alert("선택발송: "+picked.length+"명 (다음 단계에서 send.html 연동)");
+  };
+  $("#btnMove").onclick=()=>alert("그룹이동: 다음 단계에서 구현");
+  $("#btnDel").onclick=()=>{
+    const picked = [...document.querySelectorAll("#tbody tr")].filter(tr=>tr.querySelector(".chk")?.checked);
+    if(picked.length===0){ alert("선택된 항목이 없습니다."); return; }
+    if(!confirm("선택 "+picked.length+"명 삭제할까요?")) return;
+    const ids = picked.map(tr=>Number(tr.getAttribute("data-id")));
+    rows = rows.filter(r=>!ids.includes(r.id));
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>문자발송</title>
+<style>
+body{
+  margin:0;
+  background:#0f172a;
+  font-family:Arial, sans-serif;
+  color:#fff;
+}
+
+.grid-2x2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  padding:60px;
+}
+
+.box-card{
+  padding:40px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#111827,#1f2937);
+  border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 20px 40px rgba(0,0,0,0.4);
+  min-height:220px;
+}
+
+.box-card h3{
+  font-size:20px;
+  margin-bottom:14px;
+}
+
+.box-card p{
+  font-size:14px;
+  opacity:0.7;
+}
+
+@media(max-width:900px){
+  .grid-2x2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<section class="grid-2x2">
+  <div class="box-card">
+    <h3>수신번호 입력</h3>
+    <p>번호 직접 입력 / 붙여넣기 / 엑셀 업로드</p>
+  </div>
+
+  <div class="box-card">
+    <h3>메시지 작성</h3>
+    <p>문자 내용 작성 및 바이트 계산</p>
+  </div>
+
+  <div class="box-card">
+    <h3>테스트 상태</h3>
+    <p>T1 / T2 / T3 상태 확인</p>
+  </div>
+
+  <div class="box-card">
+    <h3>최근 테스트</h3>
+    <p>최근 발송 기록 3건 표시</p>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+(function(){
+  function box(msg){
+    var b=document.getElementById("__clickProbeBox");
+    if(b) b.textContent = msg;
+  }
+
+  function ensureStyle(){
+    if(document.getElementById("SEND_NEWUI_STYLE_V1")) return;
+    var st=document.createElement("style");
+    st.id="SEND_NEWUI_STYLE_V1";
+    st.textContent = `
+      /* 2x2 wrapper only */
+      .site-main .container{ max-width:1320px; }
+      .newui-2x2{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:24px;
+        margin:18px 0 0 0;
+        align-items:start;
+      }
+      .newui-card{
+        border-radius:20px;
+        background: linear-gradient(145deg,#0b1220,#111827);
+        border:1px solid rgba(255,255,255,.08);
+        box-shadow:0 20px 50px rgba(0,0,0,.45);
+        padding:18px;
+        min-height:240px;
+        overflow:hidden;
+      }
+      .newui-title{ font-weight:900; font-size:16px; margin:2px 0 12px 0; opacity:.95; }
+      .newui-body{ min-width:0; }
+      .newui-note{ opacity:.7; font-size:12px; line-height:1.4; }
+
+      /* 원래 UI는 숨김(기능은 유지됨) */
+      .orig-ui-hidden{ display:none !important; }
+
+      @media(max-width:980px){ .newui-2x2{ grid-template-columns:1fr; } }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // 원래 UI(기존 큰 덩어리) 찾기: textarea/toList/Preview/Rules/Secure를 포함하는 큰 블록을 찾아 숨김 처리
+  function hideOriginal(container){
+    function upToBlock(node){
+      if(!node) return null;
+      return node.closest(".panel") || node.closest("section") || node.closest("div") || null;
+    }
+
+    var ta = container.querySelector("textarea");
+    var toList = document.getElementById("toList");
+    var msgBlock = upToBlock(ta);
+    var recvBlock = upToBlock(toList);
+
+    // Preview/Rules/Secure는 텍스트 기반
+    function findByText(keys){
+      var all = container.querySelectorAll("h1,h2,h3,h4,h5,strong,div,span");
+      for(var i=0;i<all.length;i++){
+        var t = (all[i].textContent||"").replace(/\\s+/g," ").trim();
+        for(var k=0;k<keys.length;k++){
+          if(t.indexOf(keys[k])>=0) return all[i];
+        }
+      }
+      return null;
+    }
+    var prev = upToBlock(findByText(["Preview","미리보기","Message","내용을 입력하면"]));
+    var rules = upToBlock(findByText(["Rules","규칙"]));
+    var sec = upToBlock(findByText(["Secure Contact","텔레그램 상담"]));
+
+    [msgBlock, recvBlock, prev, rules, sec].forEach(function(b){
+      if(b) b.classList.add("orig-ui-hidden");
+    });
+  }
+
+  function build(){
+    try{
+      var main = document.querySelector("main.site-main");
+      if(!main) return;
+      var container = main.querySelector(".container");
+      if(!container) return;
+
+      ensureStyle();
+
+      // 이미 새 UI가 있으면 중복 생성 방지
+      if(container.querySelector(".newui-2x2")) return;
+
+      // 2x2 틀 만들기
+      var wrap = document.createElement("div");
+      wrap.className = "newui-2x2";
+
+      function card(title, note){
+        var c=document.createElement("div");
+        c.className="newui-card";
+        var h=document.createElement("div");
+        h.className="newui-title";
+        h.textContent=title;
+        var b=document.createElement("div");
+        b.className="newui-body";
+        var n=document.createElement("div");
+        n.className="newui-note";
+        n.textContent=note || "";
+        c.appendChild(h);
+        c.appendChild(b);
+        if(note) c.appendChild(n);
+        return {card:c, body:b};
+      }
+
+      var c1 = card("메시지 작성", "다음 단계에서: 새 입력창 만들고 원래 기능과 연결");
+      var c2 = card("미리보기", "다음 단계에서: 자동 미리보기 표시");
+      var c3 = card("수신번호 입력", "다음 단계에서: 새 번호 입력/붙여넣기/엑셀 UI 연결");
+      var c4 = card("테스트 / 전송 / 규칙 / 상담", "다음 단계에서: 테스트/발송 버튼을 원래 버튼에 연결");
+
+      wrap.appendChild(c1.card);
+      wrap.appendChild(c2.card);
+      wrap.appendChild(c3.card);
+      wrap.appendChild(c4.card);
+
+      container.insertBefore(wrap, container.firstChild);
+
+      // 원래 UI 숨김
+      hideOriginal(container);
+
+      box("NEWUI STEP1 OK (no move, hide original)");
+    }catch(e){
+      box("NEWUI STEP1 ERROR: " + (e && e.message ? e.message : "unknown"));
+    }
+  }
+
+  function run(){
+    build();
+    setTimeout(build, 400);
+    setTimeout(build, 1200);
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", run);
+  }else{
+    run();
+  }
+})();

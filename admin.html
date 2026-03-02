@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin</title>
+<link rel="stylesheet" href="/assets/style.css?v=1"/>
+<style>
+body{font-family:system-ui;padding:40px}
+.card{border:1px solid #ddd;padding:20px;border-radius:12px;margin-bottom:20px}
+input,select,button{height:40px;margin-right:10px;padding:0 10px}
+button{cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:20px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+</style>
+  <link rel="stylesheet" href="/_inc/include.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="site-inner">
+    <a class="logo" href="/index.html">888</a>
+
+    <nav class="nav">
+      <a href="/send.html">문자발송</a>
+      <a href="/result.html">전송결과</a>
+      <a href="/address.html">주소록</a>
+      <a href="/charge.html">충전</a>
+
+      <span class="nav-sep">|</span>
+
+      <a class="role admin" data-role="admin" data-role="admin" href="/admin.html">관리자</a>
+      <a class="role reseller" data-role="reseller" data-role="reseller" href="/customer-mng.html">고객관리</a>
+    </nav>
+
+    <a class="login" href="/login.html">로그인</a>
+  </div>
+</header>
+
+<main class="page-container">
+  <section class="page-card">
+<main class="page-container">
+  <section class="page-card">
+<main class="page-container">
+  <section class="page-card">
+<main class="page-container">
+  <section class="page-card">
+<script>
+if(localStorage.getItem("admin_role")!=="ADMIN"){
+  location.href="/index.html";
+}
+</script>
+
+<h2>국가별 벤더 설정</h2>
+
+<div class="card">
+  <input id="country" placeholder="국가코드 (KR, AE, CN)">
+  <select id="vendor">
+    <option value="AVRIO">AVRIO</option>
+    <option value="CHINA">CHINA</option>
+  </select>
+  <button onclick="saveVendor()">저장</button>
+</div>
+
+<div class="card">
+  <h3>현재 설정</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>국가</th>
+        <th>벤더</th>
+      </tr>
+    </thead>
+    <tbody id="vendorTable"></tbody>
+  </table>
+</div>
+
+<script>
+async function loadVendors(){
+  const r = await fetch("/admin/vendors");
+  const data = await r.json();
+  const tb = document.getElementById("vendorTable");
+  tb.innerHTML = data.map(v=>`
+    <tr>
+      <td>${v.COUNTRY_CODE}</td>
+      <td>${v.VENDOR}</td>
+    </tr>
+  `).join("");
+}
+
+async function saveVendor(){
+  const country = document.getElementById("country").value.trim().toUpperCase();
+  const vendor = document.getElementById("vendor").value;
+
+  if(!country) return alert("국가코드 입력");
+
+  await fetch("/admin/vendors",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({country_code:country,vendor})
+  });
+
+  alert("저장 완료");
+  loadVendors();
+}
+
+loadVendors();
+</script>
+      </section>
+</main>
+      </section>
+</main>
+    </section>
+</main>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="site-inner">
+    <div class="copy">© 888 All rights reserved.</div>
+  </div>
+</footer>
+
+</body>
+</html>

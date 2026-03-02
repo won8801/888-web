@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>888 - 문자발송 (TEST2)</title>
+  <link rel="stylesheet" href="/assets/css/main.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">888</a>
+    <nav class="nav">
+      <a href="/send.html">문자발송</a>
+      <a href="/addr.html">주소록</a>
+      <a href="/result.html">전송결과</a>
+      <a href="/charge.html">충전하기</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="/login.html">로그인</a>
+    </div>
+  </div>
+</header>
+
+<main class="site-main">
+  <section>
+    <div class="container">
+      <div class="panel" style="padding:22px">
+        <div style="font-weight:950;font-size:18px">문자발송 (TEST2)</div>
+        <div style="opacity:.65;font-size:13px;margin-top:6px">기존 화면/JS와 완전 분리된 테스트 페이지</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1.3fr .7fr;gap:22px">
+        <div class="panel" style="padding:22px">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div style="font-weight:950">수신번호</div>
+            <div style="opacity:.65;font-size:13px">
+              붙여넣기 최대 <b id="maxPaste">20000</b>건 · 엑셀 최대 <b id="maxExcel">50000</b>건
+            </div>
+          </div>
+
+          <div class="tabs" style="margin-top:14px">
+            <button class="tab on" data-tab="paste" type="button">붙여넣기</button>
+            <button class="tab" data-tab="excel" type="button">엑셀 업로드</button>
+          </div>
+
+          <div class="tabpane on" id="tp-paste" style="margin-top:12px">
+            <textarea id="pasteArea" class="txt" style="min-height:140px" placeholder="01011112222&#10;01033334444&#10;(줄바꿈/쉼표/공백 가능)"></textarea>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+              <div style="opacity:.65;font-size:13px">현재 추출 <b id="pasteCount">0</b>건</div>
+              <button id="pasteApply" class="btn" type="button">적용</button>
+            </div>
+          </div>
+
+          <div class="tabpane" id="tp-excel" style="margin-top:12px">
+            <div class="lbl">엑셀 업로드(.xlsx)</div>
+            <input id="excelFile" class="inp" type="file" accept=".xlsx" />
+            <div style="margin-top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+              <div style="opacity:.65;font-size:13px">
+                현재 추출 <b id="excelCount">0</b>건
+                <span id="excelNote" style="opacity:.75"></span>
+              </div>
+              <button id="excelApply" class="btn" type="button">적용</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end">
+              <div style="font-weight:950">수신자 목록</div>
+              <div style="opacity:.65;font-size:13px">총 <b id="toCount">0</b>건</div>
+            </div>
+
+            <div class="panel" style="margin-top:10px;padding:14px;border-radius:18px;background:rgba(255,255,255,.03)">
+              <div id="toList" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+              <div id="toEmpty" style="opacity:.55">수신번호를 추가하세요.</div>
+              <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+                <button id="clearTo" class="btn" type="button">전체삭제</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px">
+            <div style="font-weight:950;margin-bottom:8px">메시지</div>
+            <textarea id="msg" class="txt" style="min-height:140px" placeholder="메시지 내용을 입력"></textarea>
+            <div style="margin-top:12px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+              <button id="btnTest" class="btn" type="button">테스트 발송</button>
+              <button id="btnSend" class="btn btn-primary" type="button">문자 발송</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:22px">
+          <div class="panel" style="padding:18px">
+            <div style="font-weight:950;margin-bottom:10px">상태</div>
+            <div id="status" style="opacity:.8">READY</div>
+          </div>
+          <div class="panel" style="padding:18px">
+            <div style="font-weight:950;margin-bottom:10px">미리보기</div>
+            <div class="bubble" id="previewBubble">내용을 입력하면 미리보기가 표시됩니다.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- XLSX 정상 주소 -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="/assets/js/send2.js"></script>
+</body>
+</html>

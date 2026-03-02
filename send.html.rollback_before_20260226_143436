@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>888 - 문자발송</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Apple SD Gothic Neo,Noto Sans KR,Arial; margin:0; background:#0b1220; color:#e5e7eb}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .nav a{color:#cbd5e1;text-decoration:none;margin-right:10px;padding:8px 10px;border-radius:10px;background:rgba(148,163,184,.12)}
+    .nav a:hover{background:rgba(148,163,184,.2)}
+    .card{background:#0f172a;border:1px solid rgba(148,163,184,.18);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}}
+    h1{font-size:20px;margin:0 0 10px}
+    h2{font-size:16px;margin:0 0 10px;color:#e2e8f0}
+    .muted{color:#94a3b8;font-size:13px;line-height:1.4}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input,textarea{background:#0b1220;border:1px solid rgba(148,163,184,.22);color:#e5e7eb;border-radius:12px;padding:12px 12px;font-size:14px;outline:none}
+    input:focus,textarea:focus{border-color:rgba(56,189,248,.65);box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+    textarea{width:100%;min-height:120px;resize:vertical}
+    .btn{background:#1f2937;border:1px solid rgba(148,163,184,.22);color:#e5e7eb;border-radius:12px;padding:11px 14px;font-weight:800;cursor:pointer}
+    .btn:hover{background:#111827}
+    .btn.primary{background:#2563eb;border-color:rgba(37,99,235,.7)}
+    .btn.primary:hover{background:#1d4ed8}
+    .btn.danger{background:#b91c1c;border-color:rgba(185,28,28,.7)}
+    .btn.danger:hover{background:#991b1b}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .tabs{display:flex;gap:8px;margin:8px 0 12px}
+    .tab{padding:8px 10px;border-radius:999px;border:1px solid rgba(148,163,184,.22);background:rgba(148,163,184,.08);cursor:pointer;font-weight:800;color:#cbd5e1}
+    .tab.active{background:rgba(37,99,235,.22);border-color:rgba(37,99,235,.55);color:#e5e7eb}
+    .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);color:#e2e8f0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    td,th{font-size:14px}
+    .tr{background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.18)}
+    .tr td{padding:10px 10px}
+    .tr td:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}
+    .tr td:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+    .right{text-align:right}
+    .small{font-size:12px;color:#94a3b8}
+    .ok{color:#34d399;font-weight:900}
+    .warn{color:#fbbf24;font-weight:900}
+    .bad{color:#fb7185;font-weight:900}
+  </style>
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">888</a>
+
+      <nav class="nav">
+        <!-- ===== 현재 사용 메뉴 ===== -->
+        <a href="/send.html">문자발송</a>
+        <a href="/addr.html">주소록</a>
+        <a href="/result.html">전송결과</a>
+        <a href="/charge.html">충전하기</a>
+
+        <!-- ===== 확장용 메뉴 (현재 비활성) ===== -->
+        <!-- <a href="/statistics.html">통계</a> -->
+        <!-- <a href="/template.html">템플릿</a> -->
+        <!-- <a href="/api.html">API연동</a> -->
+        <!-- <a href="/admin.html">관리자</a> -->
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary" href="/login.html">로그인</a>
+      </div>
+    </div>
+  </header>
+<div class="wrap">
+    <div class="top">
+      <div class="nav">
+        <a href="/">888</a>
+        <a href="/send.html">문자발송</a>
+        <a href="/addr.html">주소록</a>
+        <a href="/result.html">전송결과</a>
+        <a href="/charge.html">충전하기</a>
+      </div>
+      <div class="nav"><a href="/login.html">로그인</a></div>
+    </div>
+
+    <div class="card">
+      <h1>문자발송</h1>
+      <div class="row">
+        <span class="pill">Monitoring Active</span>
+        <span class="pill">Controlled Transmission Console</span>
+      </div>
+      <div class="muted" style="margin-top:10px">
+        수신번호 입력: <b>직접작성 / 붙여넣기 / 엑셀 업로드</b><br/>
+        * 번호만 입력하면 자동 정리(하이픈 제거)됩니다.
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>수신번호 입력</h2>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="direct">직접작성</button>
+          <button class="tab" data-tab="paste">붙여넣기</button>
+          <button class="tab" data-tab="excel">엑셀 업로드</button>
+        </div>
+
+        <!-- direct -->
+        <div class="panel" id="panel-direct">
+          <div class="row">
+            <input id="directInput" type="text" placeholder="번호 입력 (예: 01012341234)" style="flex:1;min-width:240px" />
+            <button class="btn primary" id="btnAddDirect">추가</button>
+          </div>
+          <div class="small" style="margin-top:8px">* 숫자만 남기고 자동 정리됩니다.</div>
+        </div>
+
+        <!-- paste -->
+        <div class="panel" id="panel-paste" style="display:none">
+          <div class="muted">여러 줄로 붙여넣기 (번호만 / 이름+번호도 가능)</div>
+          <textarea id="pasteBox" placeholder="예)
+01012341234
+010-2222-3333
+홍길동 01033334444"></textarea>
+          <div class="row" style="margin-top:10px">
+            <span class="pill">현재 추출 <span id="pasteCount">0</span> 건</span>
+            <button class="btn" id="btnPasteExtract">추출</button>
+            <button class="btn primary" id="btnPasteApply" disabled>적용</button>
+          </div>
+          <div class="small" style="margin-top:8px">* “추출”하면 적용 버튼이 활성화됩니다.</div>
+        </div>
+
+        <!-- excel -->
+        <div class="panel" id="panel-excel" style="display:none">
+          <div class="muted">엑셀 업로드 (.xlsx) — 1열(A)에 전화번호만 있다고 가정</div>
+          <div class="row" style="margin-top:10px">
+            <input id="excelFile" type="file" accept=".xlsx" />
+            <button class="btn" id="btnExcelExtract">추출</button>
+            <button class="btn primary" id="btnExcelApply" disabled>적용</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="pill">현재 추출 <span id="excelCount">0</span> 건</span>
+            <span class="small" id="excelStatus">대기</span>
+          </div>
+          <div class="small" style="margin-top:8px">* 파일 선택 → “추출” → “적용” 순서로 하세요.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>수신자 목록</h2>
+        <div class="row" style="justify-content:space-between">
+          <div class="pill">총 <span id="totalCount">0</span> 건</div>
+          <div class="row">
+            <a class="btn" href="/addr.html" style="text-decoration:none;display:inline-flex;align-items:center">주소록에서 선택</a>
+            <button class="btn danger" id="btnClearAll">전체삭제</button>
+          </div>
+        </div>
+
+        <div id="emptyHint" class="muted" style="margin-top:12px">수신번호를 추가하세요.</div>
+
+        <div style="margin-top:10px;overflow:auto">
+          <table id="tbl">
+            <thead>
+              <tr class="small">
+                <th style="text-align:left;padding:0 10px">번호</th>
+                <th style="text-align:left;padding:0 10px">이름(선택)</th>
+                <th class="right" style="padding:0 10px">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>메시지</h2>
+      <textarea id="msgBox" placeholder="보낼 내용을 입력하세요"></textarea>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <div class="pill">바이트 <span id="byteCount">0</span></div>
+        <div class="row">
+          <button class="btn" id="btnTestSend" disabled>테스트 발송</button>
+          <button class="btn primary" id="btnSend" disabled>문자 발송</button>
+        </div>
+      </div>
+      <div class="small" style="margin-top:8px">* 지금 파일은 “버튼 활성화”까지 처리(실제 발송 API 연동은 별도).</div>
+    </div>
+
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="muted">내용을 입력하면 미리보기가 표시됩니다.</div>
+      <div id="preview" style="margin-top:10px;background:#0b1220;border:1px solid rgba(148,163,184,.22);border-radius:16px;padding:14px;min-height:70px;white-space:pre-wrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>Secure Contact</h2>
+      <a class="btn" href="https://t.me/Dr_simpson_99" target="_blank" rel="noopener" style="text-decoration:none">텔레그램 상담 연결</a>
+      <div class="small" style="margin-top:10px">© 888 All rights reserved.</div>
+    </div>
+  </div>
+
+  <!-- 엑셀 파서(로컬) -->
+  <script src="/js/xlsx.full.min.js"></script>
+
+  <script>
+    // ===== 공통 유틸 =====
+    const onlyDigits = (s) => (s||"").replace(/\\D+/g,"");
+    const normalizePhone = (s) => {
+      const d = onlyDigits(s);
+      if (!d) return "";
+      // 최소 8자리 이상만 받기(너무 짧은 쓰레기 제거)
+      if (d.length < 8) return "";
+      return d;
+    };
+
+    // ===== 상태 =====
+    const recipients = new Map(); // key: phone, value: {phone,name}
+    let lastPasteExtract = [];
+    let lastExcelExtract = [];
+
+    // ===== DOM =====
+    const $ = (id) => document.getElementById(id);
+    const tbody = $("tbody");
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("panel-direct").style.display = (tab==="direct")?"block":"none";
+        $("panel-paste").style.display  = (tab==="paste")?"block":"none";
+        $("panel-excel").style.display  = (tab==="excel")?"block":"none";
+      });
+    });
+
+    // ===== 렌더 =====
+    function render(){
+      tbody.innerHTML = "";
+      const arr = Array.from(recipients.values());
+      $("totalCount").textContent = String(arr.length);
+      $("emptyHint").style.display = arr.length ? "none" : "block";
+
+      for(const r of arr){
+        const tr = document.createElement("tr");
+        tr.className = "tr";
+        tr.innerHTML = `
+          <td>${r.phone}</td>
+          <td>${(r.name||"").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</td>
+          <td class="right"><button class="btn danger" data-del="${r.phone}">삭제</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      // 발송 버튼 활성화(수신자+메시지 있을 때)
+      const msgOk = (onlyDigitsByte($("msgBox").value) > 0);
+      const recOk = arr.length > 0;
+      $("btnSend").disabled = !(msgOk && recOk);
+      $("btnTestSend").disabled = !msgOk;
+    }
+
+    function onlyDigitsByte(s){
+      // UTF-8 기준 대략 byte 계산
+      const enc = new TextEncoder();
+      return enc.encode(s||"").length;
+    }
+
+    // ===== 직접 추가 =====
+    $("btnAddDirect").addEventListener("click", ()=>{
+      const phone = normalizePhone($("directInput").value);
+      if(!phone){ alert("번호를 확인하세요."); return; }
+      if(!recipients.has(phone)) recipients.set(phone,{phone,name:""});
+      $("directInput").value = "";
+      render();
+    });
+
+    // ===== 붙여넣기 추출/적용 =====
+    function extractFromText(text){
+      const lines = (text||"").split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+      const out = [];
+      for(const line of lines){
+        // "이름 010..." 같은 경우: 마지막에 있는 숫자덩어리 우선
+        const digits = line.match(/(\\d[\\d\\-\\s]{6,}\\d)/g);
+        if(!digits) continue;
+        const raw = digits[digits.length-1];
+        const phone = normalizePhone(raw);
+        if(!phone) continue;
+
+        // 이름 추정: 번호 부분 제거한 나머지
+        const name = line.replace(raw,"").trim();
+        out.push({phone, name});
+      }
+      // 중복 제거(추출 단계에서도)
+      const map = new Map();
+      for(const r of out){
+        if(!map.has(r.phone)) map.set(r.phone, r);
+      }
+      return Array.from(map.values());
+    }
+
+    $("btnPasteExtract").addEventListener("click", ()=>{
+      lastPasteExtract = extractFromText($("pasteBox").value);
+      $("pasteCount").textContent = String(lastPasteExtract.length);
+      $("btnPasteApply").disabled = (lastPasteExtract.length===0);
+    });
+
+    $("btnPasteApply").addEventListener("click", ()=>{
+      let added = 0;
+      for(const r of lastPasteExtract){
+        if(!recipients.has(r.phone)){
+          recipients.set(r.phone, r);
+          added++;
+        }else{
+          // 기존에 이름이 비어있으면 채우기
+          const cur = recipients.get(r.phone);
+          if(cur && !cur.name && r.name) recipients.set(r.phone, r);
+        }
+      }
+      alert(`적용 완료: 새로 추가 ${added}건`);
+      render();
+    });
+
+    // 입력 변화 시 자동으로 “추출” 상태 초기화
+    $("pasteBox").addEventListener("input", ()=>{
+      lastPasteExtract = [];
+      $("pasteCount").textContent = "0";
+      $("btnPasteApply").disabled = true;
+    });
+
+    // ===== 엑셀 추출/적용 =====
+    async function readExcelFirstCol(file){
+      if(!file) throw new Error("파일이 없습니다.");
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type:"array"});
+      const wsName = wb.SheetNames[0];
+      const ws = wb.Sheets[wsName];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true}); // 2D array
+      const out = [];
+      for(const row of rows){
+        const cell = (row && row.length) ? row[0] : null; // A열
+        if(cell===null || cell===undefined) continue;
+        const phone = normalizePhone(String(cell));
+        if(!phone) continue;
+        out.push({phone, name:""});
+      }
+      // 중복 제거
+      const map = new Map();
+      for(const r of out){
+        if(!map.has(r.phone)) map.set(r.phone, r);
+      }
+      return Array.from(map.values());
+    }
+
+    $("btnExcelExtract").addEventListener("click", async ()=>{
+      try{
+        $("excelStatus").textContent = "읽는중...";
+        const file = $("excelFile").files[0];
+        lastExcelExtract = await readExcelFirstCol(file);
+        $("excelCount").textContent = String(lastExcelExtract.length);
+        $("btnExcelApply").disabled = (lastExcelExtract.length===0);
+        $("excelStatus").innerHTML = lastExcelExtract.length ? "<span class=\"ok\">추출완료</span>" : "<span class=\"warn\">추출 0건</span>";
+      }catch(e){
+        console.error(e);
+        $("excelStatus").innerHTML = "<span class=\"bad\">실패</span>";
+        alert("엑셀 추출 실패: " + (e && e.message ? e.message : e));
+      }
+    });
+
+    $("btnExcelApply").addEventListener("click", ()=>{
+      let added = 0;
+      for(const r of lastExcelExtract){
+        if(!recipients.has(r.phone)){
+          recipients.set(r.phone, r);
+          added++;
+        }
+      }
+      alert(`적용 완료: 새로 추가 ${added}건`);
+      render();
+    });
+
+    $("excelFile").addEventListener("change", ()=>{
+      lastExcelExtract = [];
+      $("excelCount").textContent = "0";
+      $("btnExcelApply").disabled = true;
+      $("excelStatus").textContent = "대기";
+    });
+
+    // ===== 전체 삭제 =====
+    $("btnClearAll").addEventListener("click", ()=>{
+      if(!confirm("전체 삭제할까요?")) return;
+      recipients.clear();
+      render();
+    });
+
+    // ===== 메시지/프리뷰 =====
+    $("msgBox").addEventListener("input", ()=>{
+      const b = onlyDigitsByte($("msgBox").value);
+      $("byteCount").textContent = String(b);
+      $("preview").textContent = $("msgBox").value || "내용을 입력하면 미리보기가 표시됩니다.";
+      render();
+    });
+
+    // ===== (데모) 발송 버튼 =====
+    $("btnTestSend").addEventListener("click", ()=>{
+      alert("테스트 발송: (연동 전) 메시지 입력 확인만 합니다.");
+    });
+    $("btnSend").addEventListener("click", ()=>{
+      alert("문자 발송: (연동 전) 수신자/메시지 조건만 통과했습니다.");
+    });
+
+    // 초기 렌더
+    render();
+    $("preview").textContent = "내용을 입력하면 미리보기가 표시됩니다.";
+  </script>
+
+  <script src="/js/send/send.core.js"></script>
+  <script src="/js/send/send.paste.js"></script>
+  <script src="/js/send/send.excel.js"></script>
+<footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand">888</div>
+        <div class="footer-meta">
+          <span>© 888 All rights reserved.</span>
+        </div>
+      </div>
+
+      
+
+<div class="footer-right">
+  <a class="btn btn-primary" href="https://t.me/Dr_simpson_99" target="_blank" rel="noopener noreferrer">텔레그램 상담</a>
+</div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "standard": {
+    "uid": "string (our tracking id)",
+    "status": ["ACCEPTED", "PENDING", "DELIVERED", "FAILED", "UNKNOWN"],
+    "message_id": "string (vendor msg id if available)",
+    "vendor": ["CHINA", "AVRIO", "AUTO"],
+    "vendor_status": "string (raw vendor status)",
+    "error_code": "string (raw or mapped)",
+    "error_desc": "string",
+    "time": "YYYY-MM-DD HH:mm:ss"
+  },
+  "send_response": {
+    "uid": "INTL-YYYYMMDD-XXXXXX",
+    "status": "ACCEPTED|FAILED",
+    "vendor": "AUTO|CHINA|AVRIO",
+    "message_id": "optional"
+  },
+  "dlr_event": {
+    "uid": "same uid",
+    "status": "DELIVERED|PENDING|FAILED|UNKNOWN",
+    "vendor": "CHINA|AVRIO",
+    "vendor_status": "raw",
+    "error_code": "raw",
+    "error_desc": "raw",
+    "time": "timestamp"
+  },
+  "mapping_rules": {
+    "china": {
+      "submit_success": "code == 00000 -> ACCEPTED else FAILED",
+      "dlr": "status == 0 -> DELIVERED else FAILED"
+    },
+    "avrio": {
+      "submit_success": "status == S -> ACCEPTED else FAILED",
+      "dlr": "DLRStatus contains Delivered -> DELIVERED; Pending/Accepted -> PENDING; Failed/Undeliverable/Rejected/Expired -> FAILED; else UNKNOWN"
+    }
+  }
+}

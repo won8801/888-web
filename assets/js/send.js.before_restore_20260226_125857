@@ -1,0 +1,278 @@
+(function(){
+  const LIMIT_PASTE = 20000;
+  const LIMIT_EXCEL = 50000;
+
+  const TEST_NUMBERS = ["01000000001","01000000002","01000000003"];
+
+  const API_TEST_SEND  = "/appapi/testSend";
+  const API_TEST_POLL  = "/appapi/testPoll";
+  const API_REAL_SEND  = "/appapi/send";
+
+  function calcBytesUtf8(str){
+    let bytes = 0;
+    for (let i=0;i<str.length;i++){
+      const code = str.charCodeAt(i);
+      if (code <= 0x7F) bytes += 1;
+      else if (code <= 0x7FF) bytes += 2;
+      else if (code >= 0xD800 && code <= 0xDBFF){ bytes += 4; i++; }
+      else bytes += 3;
+    }
+    return bytes;
+  }
+
+  const $ = (id)=>document.getElementById(id);
+
+  const msg = $("msg");
+  const previewBubble = $("previewBubble");
+  const byteNow = $("byteNow");
+
+  const manualInput = $("manualInput");
+  const manualAdd = $("manualAdd");
+
+  const pasteArea = $("pasteArea");
+  const pasteCount = $("pasteCount");
+  const pasteApply = $("pasteApply");
+
+  const toList = $("toList");
+  const toEmpty = $("toEmpty");
+  const toCount = $("toCount");
+  const clearTo = $("clearTo");
+
+  const btnTest = $("btnTest");
+  const btnSend = $("btnSend");
+
+  const testTimer = $("testTimer");
+  const t1 = $("t1"); const t2 = $("t2"); const t3 = $("t3");
+
+  const testHistory = $("testHistory");
+  const testHistoryEmpty = $("testHistoryEmpty");
+
+  const state = { to: new Set(), testLock:false };
+
+  function initTabs(){
+    const tabs = document.querySelectorAll(".tab");
+    const panes = { manual: $("tab-manual"), paste: $("tab-paste"), excel: $("tab-excel") };
+    tabs.forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        tabs.forEach(b=>b.classList.remove("on"));
+        btn.classList.add("on");
+        Object.values(panes).forEach(p=>p.classList.remove("on"));
+        panes[btn.dataset.tab].classList.add("on");
+      });
+    });
+  }
+
+  function normalizePhone(x){ return (x||"").replace(/[^0-9]/g,"").trim(); }
+
+  function addPhone(p){
+    const n = normalizePhone(p);
+    if(!n) return;
+    state.to.add(n);
+    renderTo();
+  }
+
+  function parsePhonesFromText(text){
+    const raw = (text||"").split(/[\s,;]+/g).map(normalizePhone).filter(Boolean);
+    return Array.from(new Set(raw));
+  }
+
+  function renderTo(){
+    const arr = Array.from(state.to);
+    toCount.textContent = String(arr.length);
+    toList.innerHTML = "";
+    if(arr.length === 0){ toEmpty.style.display="block"; return; }
+    toEmpty.style.display="none";
+
+    arr.slice(0,200).forEach(num=>{
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = num;
+
+      const x = document.createElement("button");
+      x.className = "chipx";
+      x.type = "button";
+      x.textContent = "×";
+      x.addEventListener("click", ()=>{ state.to.delete(num); renderTo(); });
+
+      chip.appendChild(x);
+      toList.appendChild(chip);
+    });
+
+    if(arr.length>200){
+      const more = document.createElement("div");
+      more.style.opacity=".65";
+      more.style.marginTop="10px";
+      more.textContent = `표시는 200건까지만. 총 ${arr.length}건`;
+      toList.appendChild(more);
+    }
+  }
+
+  function updatePreview(){
+    const v = msg.value || "";
+    previewBubble.textContent = v.trim() ? v : "내용을 입력하면 미리보기가 표시됩니다.";
+    byteNow.textContent = String(calcBytesUtf8(v));
+  }
+
+  const HIST_KEY = "send_test_history_v1";
+  function loadHistory(){ try{ return JSON.parse(localStorage.getItem(HIST_KEY)||"[]"); }catch(e){ return []; } }
+  function saveHistory(items){ localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0,3))); }
+  function pushHistory(item){ const items=loadHistory(); items.unshift(item); saveHistory(items); renderHistory(); }
+  function esc(s){ return (s||"").replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;", "\"":"&quot;","'":"&#39;" }[m])); }
+  function renderHistory(){
+    const items = loadHistory();
+    testHistory.innerHTML = "";
+    if(!items.length){ testHistoryEmpty.style.display="block"; return; }
+    testHistoryEmpty.style.display="none";
+    items.forEach(it=>{
+      const box = document.createElement("div");
+      box.className = "hist";
+      box.innerHTML = `
+        <div class="histTop">
+          <div><b>${it.time}</b></div>
+          <div style="opacity:.7">${it.result}</div>
+        </div>
+        <div class="histMsg">${esc(it.msg)}</div>
+      `;
+      testHistory.appendChild(box);
+    });
+  }
+
+  function setTestLine(el, txt, ok){
+    el.textContent = txt;
+    el.style.color = ok===true ? "rgba(201,162,39,.95)" : ok===false ? "rgba(255,255,255,.75)" : "rgba(229,231,235,.75)";
+  }
+
+  function lockTestBtn(seconds){
+    state.testLock = true;
+    btnTest.disabled = true;
+    btnTest.style.opacity = ".55";
+    btnTest.style.cursor = "not-allowed";
+
+    const end = Date.now() + seconds*1000;
+    const tick = ()=>{
+      const left = Math.max(0, Math.ceil((end - Date.now())/1000));
+      testTimer.textContent = left>0 ? `테스트 제한: ${left}s` : "대기";
+      if(left<=0){
+        state.testLock = false;
+        btnTest.disabled = false;
+        btnTest.style.opacity = "1";
+        btnTest.style.cursor = "pointer";
+        return;
+      }
+      setTimeout(tick, 250);
+    };
+    tick();
+  }
+
+  async function apiPost(url, body){
+    const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return await r.json();
+  }
+  async function apiGet(url){
+    const r = await fetch(url, { method:"GET" });
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return await r.json();
+  }
+
+  async function doTest(){
+    if(state.testLock) return;
+    const text = (msg.value||"").trim();
+    if(!text){ alert("메시지를 입력하세요."); return; }
+
+    setTestLine(t1, `${TEST_NUMBERS[0]} : 대기`, null);
+    setTestLine(t2, `${TEST_NUMBERS[1]} : 대기`, null);
+    setTestLine(t3, `${TEST_NUMBERS[2]} : 대기`, null);
+
+    lockTestBtn(40);
+
+    let ticket = null;
+    try{
+      const res = await apiPost(API_TEST_SEND, { numbers: TEST_NUMBERS, message: text });
+      ticket = res.ticket || null;
+    }catch(e){
+      setTestLine(t1, `${TEST_NUMBERS[0]} : 실패(연동 필요)`, false);
+      setTestLine(t2, `${TEST_NUMBERS[1]} : 실패(연동 필요)`, false);
+      setTestLine(t3, `${TEST_NUMBERS[2]} : 실패(연동 필요)`, false);
+      pushHistory({ time:new Date().toLocaleString(), result:"FAIL (no api)", msg:text });
+      return;
+    }
+
+    const timeoutAt = Date.now() + 40000;
+    let final = null;
+
+    while(Date.now() < timeoutAt){
+      try{
+        const pol = await apiGet(`${API_TEST_POLL}?ticket=${encodeURIComponent(ticket)}`);
+        if(pol && pol.done){ final = pol; break; }
+      }catch(e){}
+      await new Promise(r=>setTimeout(r, 1500));
+    }
+
+    if(!final){
+      setTestLine(t1, `${TEST_NUMBERS[0]} : 실패(타임아웃)`, false);
+      setTestLine(t2, `${TEST_NUMBERS[1]} : 실패(타임아웃)`, false);
+      setTestLine(t3, `${TEST_NUMBERS[2]} : 실패(타임아웃)`, false);
+      pushHistory({ time:new Date().toLocaleString(), result:"FAIL (timeout)", msg:text });
+      return;
+    }
+
+    const rmap = final.results || {};
+    const ok1 = (rmap[TEST_NUMBERS[0]]||"").toUpperCase() === "OK";
+    const ok2 = (rmap[TEST_NUMBERS[1]]||"").toUpperCase() === "OK";
+    const ok3 = (rmap[TEST_NUMBERS[2]]||"").toUpperCase() === "OK";
+
+    setTestLine(t1, `${TEST_NUMBERS[0]} : ${ok1 ? "통과" : "실패"}`, ok1);
+    setTestLine(t2, `${TEST_NUMBERS[1]} : ${ok2 ? "통과" : "실패"}`, ok2);
+    setTestLine(t3, `${TEST_NUMBERS[2]} : ${ok3 ? "통과" : "실패"}`, ok3);
+
+    pushHistory({ time:new Date().toLocaleString(), result:(ok1&&ok2&&ok3) ? "PASS" : "FAIL", msg:text });
+  }
+
+  async function doSend(){
+    const text = (msg.value||"").trim();
+    const to = Array.from(state.to);
+    if(!to.length){ alert("수신번호를 추가하세요."); return; }
+    if(!text){ alert("메시지를 입력하세요."); return; }
+
+    try{
+      await apiPost(API_REAL_SEND, { to, message: text });
+      alert("요청 완료(결과는 전송결과에서 확인)");
+    }catch(e){
+      alert("발송 연동이 아직 연결되지 않았습니다.");
+    }
+  }
+
+  function init(){
+    $("maxPaste").textContent = String(LIMIT_PASTE);
+    $("maxExcel").textContent = String(LIMIT_EXCEL);
+
+    initTabs();
+    renderTo();
+    renderHistory();
+    updatePreview();
+
+    manualAdd.addEventListener("click", ()=>addPhone(manualInput.value));
+    manualInput.addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); addPhone(manualInput.value); } });
+
+    pasteArea.addEventListener("input", ()=>{ pasteCount.textContent = String(parsePhonesFromText(pasteArea.value).length); });
+    pasteApply.addEventListener("click", ()=>{
+      const list = parsePhonesFromText(pasteArea.value);
+      if(list.length > LIMIT_PASTE){
+        alert(`붙여넣기 최대 ${LIMIT_PASTE}건을 초과했습니다. (현재 ${list.length}건)`);
+        return;
+      }
+      list.forEach(addPhone);
+      pasteArea.value = "";
+      pasteCount.textContent = "0";
+    });
+
+    clearTo.addEventListener("click", ()=>{ state.to.clear(); renderTo(); });
+
+    msg.addEventListener("input", updatePreview);
+    btnTest.addEventListener("click", doTest);
+    btnSend.addEventListener("click", doSend);
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

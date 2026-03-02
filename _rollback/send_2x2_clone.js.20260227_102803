@@ -1,0 +1,364 @@
+(function(){
+  function box(msg){
+    var b=document.getElementById("__clickProbeBox");
+    if(b) b.textContent = msg;
+  }
+  function norm(s){ return (s||"").replace(/\s+/g," ").trim(); }
+
+  function findPanelByTitle(keys){
+    var nodes = document.querySelectorAll("h1,h2,h3,h4,h5,strong,div,span,section");
+    for(var i=0;i<nodes.length;i++){
+      var t = norm(nodes[i].textContent);
+      if(!t) continue;
+      for(var k=0;k<keys.length;k++){
+        if(t.indexOf(keys[k])>=0){
+          var p = nodes[i].closest ? nodes[i].closest(".panel") : null;
+          if(p) return p;
+        }
+      }
+    }
+    return null;
+  }
+
+  function build(){
+    try{
+      var main = document.querySelector("main.site-main");
+      if(!main) return;
+
+      var container = main.querySelector(".container");
+      if(!container) return;
+
+      if(container.querySelector(".send2x2-grid")) return; // already
+
+      // 2x2 frame
+      var grid = document.createElement("div");
+      grid.className = "send2x2-grid";
+
+      function card(title){
+        var c=document.createElement("div");
+        c.className="send2x2-card";
+        var h=document.createElement("div");
+        h.className="send2x2-title";
+        h.textContent=title;
+        var b=document.createElement("div");
+        b.className="send2x2-body";
+        c.appendChild(h);
+        c.appendChild(b);
+        return {card:c, body:b};
+      }
+
+      var c1 = card("메시지");
+      var c2 = card("Preview");
+      var c3 = card("수신번호 입력");
+      var c4 = card("테스트 / 최근 / Rules / 상담");
+
+      grid.appendChild(c1.card);
+      grid.appendChild(c2.card);
+      grid.appendChild(c3.card);
+      grid.appendChild(c4.card);
+
+      container.insertBefore(grid, container.firstChild);
+
+      // STEP1: Preview만 복제해서 우상단에 넣기
+      var previewPanel = findPanelByTitle(["Preview","미리보기"]);
+      if(previewPanel){
+        c2.body.innerHTML = "";
+        c2.body.appendChild(previewPanel.cloneNode(true));
+        previewPanel.style.display = "none"; // 원본 숨김(중복 방지)
+        box("STEP1 OK: preview cloned");
+      }else{
+        box("STEP1 FAIL: preview not found");
+      }
+    }catch(e){
+      box("STEP1 ERROR: " + (e && e.message ? e.message : "unknown"));
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", function(){
+      build();
+      setTimeout(build, 300);
+      setTimeout(build, 1200);
+    });
+  }else{
+    build();
+    setTimeout(build, 300);
+    setTimeout(build, 1200);
+  }
+})();
+
+
+document.addEventListener("DOMContentLoaded", function(){
+  setTimeout(function(){
+    try{
+      var container = document.querySelector("main.site-main .container");
+      if(!container) return;
+
+      var grid = container.querySelector(".send2x2-grid");
+      if(!grid) return;
+
+      var messageCard = grid.querySelector(".send2x2-card:nth-child(1) .send2x2-body");
+      if(!messageCard) return;
+
+      // 원래 메시지 패널 찾기 (textarea 기준)
+      var ta = container.querySelector("textarea");
+      if(!ta) return;
+
+      var panel = ta.closest(".panel");
+      if(!panel) return;
+
+      messageCard.innerHTML = "";
+      messageCard.appendChild(panel.cloneNode(true));
+
+      panel.style.display = "none"; // 원본 숨김
+
+      console.log("STEP2 OK: message cloned");
+    }catch(e){
+      console.log("STEP2 ERROR", e);
+    }
+  }, 400);
+});
+
+
+// ===== STEP2 FIX: 메시지(텍스트박스)만 복제 =====
+document.addEventListener("DOMContentLoaded", function(){
+  setTimeout(function(){
+    try{
+      var container = document.querySelector("main.site-main .container");
+      if(!container) return;
+
+      var grid = container.querySelector(".send2x2-grid");
+      if(!grid) return;
+
+      var messageBody = grid.querySelector(".send2x2-card:nth-child(1) .send2x2-body");
+      if(!messageBody) return;
+
+      // 원본 textarea 찾기
+      var ta = container.querySelector("textarea");
+      if(!ta) return;
+
+      // 메시지 카드에 textarea만 새로 구성
+      messageBody.innerHTML = "";
+      var wrap = document.createElement("div");
+      wrap.className = "msg-phone";
+      var screen = document.createElement("div");
+      screen.className = "msg-screen";
+      screen.appendChild(ta.cloneNode(true));
+      wrap.appendChild(screen);
+
+      // 안내문(원본은 그대로 있음)
+      var note = document.createElement("div");
+      note.style.marginTop = "10px";
+      note.style.opacity = ".7";
+      note.style.fontSize = "12px";
+      note.textContent = "※ 현재는 메시지 입력창만 복제. (다음 단계에서 원본과 입력값 동기화)";
+      wrap.appendChild(note);
+
+      messageBody.appendChild(wrap);
+
+      console.log("STEP2 FIX OK: textarea cloned only");
+    }catch(e){
+      console.log("STEP2 FIX ERROR", e);
+    }
+  }, 400);
+});
+
+// ===== FIX: Preview 제목 중복 숨김 =====
+document.addEventListener("DOMContentLoaded", function(){
+  setTimeout(function(){
+    try{
+      var container = document.querySelector("main.site-main .container");
+      if(!container) return;
+      var grid = container.querySelector(".send2x2-grid");
+      if(!grid) return;
+
+      // 우상단 카드(2번째) 안의 복제된 패널에서 첫번째 제목 요소 숨김
+      var card = grid.querySelector(".send2x2-card:nth-child(2)");
+      if(!card) return;
+
+      // 복제된 패널 내부에서 "Preview"만 포함한 헤더/타이틀류 찾기
+      var nodes = card.querySelectorAll("h1,h2,h3,h4,h5,strong,div,span");
+      for(var i=0;i<nodes.length;i++){
+        var t = (nodes[i].textContent||"").replace(/\\s+/g," ").trim();
+        if(t === "Preview" || t === "미리보기"){
+          // 너무 큰 영역은 숨기지 말고, 얇은 타이틀만 숨김
+          nodes[i].style.display = "none";
+          break;
+        }
+      }
+    }catch(e){}
+  }, 300);
+});
+
+// ===== SMS COUNTER + LIVE PREVIEW (2x2 clone) =====
+(function(){
+  function norm(s){ return (s||"").toString(); }
+
+  // 아주 보편적인 GSM-7 문자 집합(간이). 포함 안되면 UCS2로 처리.
+  function isGsm7(text){
+    // 기본 ASCII 대부분 + GSM 확장 일부를 넉넉히 허용
+    // 한글/이모지/중국어 등은 여기서 탈락 -> UCS2
+    for(let i=0;i<text.length;i++){
+      const code = text.charCodeAt(i);
+      if(code === 10 || code === 13) continue; // newline ok
+      // ASCII 범위 허용
+      if(code >= 32 && code <= 126) continue;
+      // 몇몇 흔한 확장 기호(€ 등)도 UCS2로 보내는 경우 많아 안전하게 UCS2 처리
+      return false;
+    }
+    return true;
+  }
+
+  function calcParts(text){
+    text = norm(text);
+    const gsm = isGsm7(text);
+
+    // 표준 계산(가장 흔한 규칙)
+    const single = gsm ? 160 : 70;
+    const multi  = gsm ? 153 : 67;
+
+    const len = text.length;
+
+    let parts = 0;
+    if(len === 0) parts = 0;
+    else if(len <= single) parts = 1;
+    else parts = Math.ceil(len / multi);
+
+    // byte 표시는 대략치(운영에 충분)
+    const bytes = gsm ? len : (len * 2);
+
+    return {
+      encoding: gsm ? "GSM-7" : "UCS-2",
+      len,
+      bytes,
+      parts,
+      single,
+      multi
+    };
+  }
+
+  function findGrid(){
+    const container = document.querySelector("main.site-main .container");
+    if(!container) return null;
+    return container.querySelector(".send2x2-grid");
+  }
+
+  function findMessageTextarea(grid){
+    // 좌상단(1번 카드) 안 textarea
+    return grid.querySelector(".send2x2-card:nth-child(1) textarea");
+  }
+
+  function ensureCounterRow(grid){
+    const body = grid.querySelector(".send2x2-card:nth-child(1) .send2x2-body");
+    if(!body) return null;
+
+    let row = body.querySelector(".msg-counter");
+    if(row) return row;
+
+    row = document.createElement("div");
+    row.className = "msg-counter";
+
+    const a = document.createElement("div");
+    a.className = "pill";
+    a.id = "__msg_enc";
+    a.textContent = "ENC: -";
+
+    const b = document.createElement("div");
+    b.className = "pill";
+    b.id = "__msg_len";
+    b.textContent = "LEN: 0";
+
+    const c = document.createElement("div");
+    c.className = "pill";
+    c.id = "__msg_bytes";
+    c.textContent = "BYTES: 0";
+
+    const d = document.createElement("div");
+    d.className = "pill";
+    d.id = "__msg_parts";
+    d.textContent = "PARTS: 0";
+
+    row.appendChild(a);
+    row.appendChild(b);
+    row.appendChild(c);
+    row.appendChild(d);
+
+    // textarea 아래에 붙이기
+    body.appendChild(row);
+    return row;
+  }
+
+  function setCounter(grid, info){
+    const enc = grid.querySelector("#__msg_enc");
+    const len = grid.querySelector("#__msg_len");
+    const byt = grid.querySelector("#__msg_bytes");
+    const pts = grid.querySelector("#__msg_parts");
+
+    if(enc) enc.textContent = "ENC: " + info.encoding + " (" + info.single + "/" + info.multi + ")";
+    if(len) len.textContent = "LEN: " + info.len;
+    if(byt) byt.textContent = "BYTES: " + info.bytes;
+    if(pts){
+      pts.textContent = "PARTS: " + info.parts;
+      pts.classList.toggle("warn", info.parts >= 2);
+    }
+  }
+
+  function setPreviewText(grid, text){
+    // 우상단(2번 카드) 복제 프리뷰 안에서, 메시지 텍스트 영역을 찾아 갱신
+    const card = grid.querySelector(".send2x2-card:nth-child(2)");
+    if(!card) return;
+
+    // 가장 안전: "내용을 입력하면 미리보기가 표시됩니다." 들어있는 요소 찾기
+    const nodes = card.querySelectorAll("div,span,p");
+    for(let i=0;i<nodes.length;i++){
+      const t = (nodes[i].textContent||"").replace(/\\s+/g," ").trim();
+      if(t.includes("내용을 입력하면") || t.includes("미리보기가 표시") || t === "Message"){
+        // Message 제목은 건너뛰고, 실제 말풍선 텍스트만 바꾸고 싶음
+        continue;
+      }
+      if(t.includes("내용을 입력하면 미리보기가 표시됩니다.")){
+        nodes[i].textContent = text ? text : "내용을 입력하면 미리보기가 표시됩니다.";
+        return;
+      }
+    }
+
+    // fallback: 카드 내에서 가장 긴 텍스트 블록을 바꿔치기
+    let best = null;
+    let bestLen = 0;
+    for(let i=0;i<nodes.length;i++){
+      const t = (nodes[i].textContent||"").trim();
+      if(t.length > bestLen){
+        bestLen = t.length;
+        best = nodes[i];
+      }
+    }
+    if(best){
+      best.textContent = text ? text : best.textContent;
+    }
+  }
+
+  function wire(){
+    const grid = findGrid();
+    if(!grid) return;
+
+    const ta = findMessageTextarea(grid);
+    if(!ta) return;
+
+    ensureCounterRow(grid);
+
+    function update(){
+      const text = ta.value || "";
+      const info = calcParts(text);
+      setCounter(grid, info);
+      setPreviewText(grid, text);
+    }
+
+    ta.addEventListener("input", update);
+    update();
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    setTimeout(wire, 300);
+    setTimeout(wire, 1200);
+  });
+})();
