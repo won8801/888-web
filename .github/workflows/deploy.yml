@@ -1,0 +1,13 @@
+name: Deploy 888 (auto)
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Deploy on server
+        run: |
+          sudo bash -lc "/root/aiops-tool/ops/deploy_888_web.sh"
