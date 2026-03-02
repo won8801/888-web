@@ -10,4 +10,4 @@ jobs:
     steps:
       - name: Deploy on server
         run: |
-          sudo bash -lc "/root/aiops-tool/ops/deploy_888_web.sh"
+          bash -lc "/root/aiops-tool/ops/deploy_888_web.sh"
