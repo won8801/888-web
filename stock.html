@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>888 - 주식</title>
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <style>
+    .idx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    @media (max-width:900px){ .idx-grid{grid-template-columns:1fr} }
+    .idx-card{padding:20px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04)}
+    .idx-name{font-weight:900;opacity:.75;font-size:13px;margin-bottom:8px}
+    .idx-value{font-weight:950;font-size:26px}
+    .idx-diff{font-weight:800;font-size:13px;margin-top:6px}
+
+    .stock-table{width:100%;border-collapse:collapse;font-size:14px}
+    .stock-table th{
+      text-align:right;padding:10px 12px;font-size:12px;font-weight:900;
+      color:rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.10);
+      white-space:nowrap;
+    }
+    .stock-table th:first-child{text-align:left}
+    .stock-table td{
+      text-align:right;padding:12px;border-bottom:1px solid rgba(255,255,255,.06);
+      font-variant-numeric:tabular-nums;white-space:nowrap;
+    }
+    .stock-table td:first-child{text-align:left}
+    .stock-table tr:last-child td{border-bottom:none}
+    .stock-name{font-weight:900}
+    .stock-code{opacity:.5;font-size:12px;margin-left:8px}
+    .up{color:#f87171}
+    .down{color:#60a5fa}
+    .flat{color:rgba(255,255,255,.6)}
+    .tbl-wrap{overflow-x:auto}
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">888</a>
+
+      <nav class="nav">
+        <!-- ===== 현재 사용 메뉴 ===== -->
+        <a href="/send.html">문자발송</a>
+        <a href="/addr.html">주소록</a>
+        <a href="/result.html">전송결과</a>
+        <a href="/charge.html">충전하기</a>
+        <a href="/stock.html" class="active">주식</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary" href="/login.html">로그인</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section>
+      <div class="container">
+        <div class="panel hero" style="padding:46px">
+          <h1 style="margin:0 0 10px;font-size:36px;line-height:1.1">주식 시세</h1>
+          <p style="margin:0;color:rgba(229,231,235,.72)">주요 지수와 관심 종목 시세를 한눈에 확인합니다. (현재 데모 데이터 · 실시간 API 연동 예정)</p>
+          <div class="cta" style="margin-top:18px">
+            <a class="btn btn-primary" href="/">메인으로</a>
+            <a class="btn" href="/charge.html">충전하기</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="container">
+        <div class="idx-grid" id="idxGrid"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="container">
+        <div class="panel" style="padding:28px;border-radius:22px">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+            <div class="tabs" id="stockTabs">
+              <button class="tab on" data-filter="all">전체</button>
+              <button class="tab" data-filter="up">상승</button>
+              <button class="tab" data-filter="down">하락</button>
+            </div>
+            <input class="inp" id="stockSearch" placeholder="종목명 또는 코드 검색" style="max-width:240px;margin-left:auto" />
+            <button class="btn" id="stockRefresh">새로고침</button>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="stock-table">
+              <thead>
+                <tr>
+                  <th>종목</th>
+                  <th>현재가</th>
+                  <th>전일비</th>
+                  <th>등락률</th>
+                  <th>거래량</th>
+                </tr>
+              </thead>
+              <tbody id="stockBody"></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px">
+            <span class="pill"><span class="dot"></span> 데모 데이터 · 실시간 연동 예정</span>
+            <span class="pill" id="stockUpdated">마지막 업데이트: -</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand">888</div>
+        <div class="footer-meta">
+          <span>© 888 All rights reserved.</span>
+        </div>
+      </div>
+
+      <div class="footer-right">
+        <a class="btn btn-primary" href="https://t.me/Dr_simpson_99" target="_blank" rel="noopener noreferrer">텔레그램 상담</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/js/sections.js"></script>
+  <script src="/assets/js/stock.js"></script>
+</body>
+</html>
